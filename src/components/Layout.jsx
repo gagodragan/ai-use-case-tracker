@@ -66,7 +66,7 @@ export default function Layout() {
       </main>
 
       <footer className="relative z-10 border-t border-slate-200/70 bg-white/70 py-5 text-center text-sm text-slate-500 backdrop-blur-md">
-        <span>Brainster AI Implementers Academy · </span>
+        <span>Made by <span className="font-medium text-slate-700">Dragan Pavlovski</span> · Brainster AI Implementers Academy · </span>
         <a href={REPO_URL} target="_blank" rel="noreferrer" className="font-medium text-indigo-600 hover:underline">
           Source code on GitHub
         </a>
