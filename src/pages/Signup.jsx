@@ -67,7 +67,7 @@ export default function Signup() {
             value={email} onChange={(e) => setEmail(e.target.value)} />
         </RevealField>
         <RevealField label="Password" htmlFor="signup-password">
-          <PasswordInput id="signup-password" required minLength={6} autoComplete="new-password" placeholder="At least 6 characters"
+          <PasswordInput id="signup-password" required minLength={8} autoComplete="new-password" placeholder="At least 8 characters"
             value={password} onChange={(e) => setPassword(e.target.value)} />
         </RevealField>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
