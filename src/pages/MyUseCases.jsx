@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import UseCaseForm from '../components/UseCaseForm'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { LiquidMetalButton } from '@/components/ui/liquid-metal-button'
 
 const STATUS_STYLES = {
   Idea: 'bg-slate-100 text-slate-700',
@@ -95,10 +96,9 @@ export default function MyUseCases() {
           <p className="text-sm text-slate-500">How you use AI at work. Newest first.</p>
         </div>
         {editing === null && (
-          <button onClick={() => setEditing('new')}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+          <LiquidMetalButton onClick={() => setEditing('new')}>
             + New use case
-          </button>
+          </LiquidMetalButton>
         )}
       </div>
 
