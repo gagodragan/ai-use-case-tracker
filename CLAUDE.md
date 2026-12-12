@@ -37,6 +37,7 @@ src/
   index.css                Tailwind import
   lib/supabase.js          the single Supabase client
   lib/constants.js         AI tools and statuses (keep in sync with the DB check constraints)
+  lib/dashboard.js         pure functions that compute the dashboard numbers from use cases
   context/AuthContext.jsx  session + profile (role) state, signIn/signUp/signOut
   components/              shared UI (Layout, ProtectedRoute, ...)
   pages/                   one file per route
@@ -86,4 +87,6 @@ one instead.
 7. Every route except `/login` and `/signup` goes through `ProtectedRoute`; manager-only routes
    use `ProtectedRoute requireRole="manager"`.
 8. Run `npm run build` before opening a pull request.
-9. Update this file when the stack, structure, tables or rules change.
+9. Dashboard: hours saved count only status `In use`. New dashboard numbers follow the
+   `new-dashboard-card` skill in `.claude/skills/`.
+10. Update this file when the stack, structure, tables or rules change.
