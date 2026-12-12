@@ -4,8 +4,8 @@ import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // JavaScript port of the 21st.dev "Modern Animated Sign In" building blocks.
-// Ported pieces: Input (with hover glow), Select (same glow, added here for the
-// department dropdown), PasswordInput (show/hide), BoxReveal, Ripple,
+// Ported pieces: Input (with hover glow), Select and Textarea (same glow, added
+// here for the app's dropdowns and long text), PasswordInput (show/hide), BoxReveal, Ripple,
 // OrbitingCircles, TechOrbitDisplay, Label, BottomGradient.
 // Left out on purpose: AnimatedForm/AuthTabs (fixed fields, fake Google login,
 // console.log submit). The Login and Sign up pages build their real Supabase
@@ -69,6 +69,18 @@ export const Select = memo(
         <select className={cn(fieldClass, 'appearance-auto', className)} ref={ref} {...props}>
           {children}
         </select>
+      </HoverGlow>
+    )
+  }),
+)
+
+// ==================== Textarea ====================
+
+export const Textarea = memo(
+  forwardRef(function Textarea({ className, ...props }, ref) {
+    return (
+      <HoverGlow>
+        <textarea className={cn(fieldClass, 'h-auto min-h-24', className)} ref={ref} {...props} />
       </HoverGlow>
     )
   }),

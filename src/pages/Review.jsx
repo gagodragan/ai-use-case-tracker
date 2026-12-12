@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { STATUSES } from '../lib/constants'
 import StatusBadge from '../components/StatusBadge'
+import { Bot, Clock, Filter, ListChecks, SearchX } from 'lucide-react'
+import { Card, Chip, EmptyState, ErrorNote, FadeIn, Loading, PageHeader } from '../components/Theme'
+import { LiquidMetalButton } from '@/components/ui/liquid-metal-button'
+import { Input, Select } from '@/components/ui/modern-animated-sign-in'
 
-const selectClass =
-  'rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500'
 
 // Manager view: every use case from every employee, with author name,
 // filters by status and department, and a status + comment editor per row.
@@ -56,52 +58,52 @@ export default function Review() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Review</h1>
-          <p className="mt-1 text-sm text-slate-500">All use cases from all employees.</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <label className="text-sm font-medium">
-            <span className="mb-1 block">Status</span>
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectClass}>
+    <div className="space-y-8">
+      <PageHeader icon={ListChecks} title="Review" subtitle="All use cases from all employees." />
+
+      <FadeIn>
+        <Card className="flex flex-wrap items-end gap-4 p-4">
+          <span className="flex items-center gap-2 self-center text-sm font-medium text-slate-500">
+            <Filter className="size-4" aria-hidden="true" /> Filters
+          </span>
+          <div className="flex min-w-44 flex-col gap-2">
+            <label htmlFor="filter-status" className="text-sm leading-none font-medium">Status</label>
+            <Select id="filter-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="">All statuses</option>
               {STATUSES.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
-            </select>
-          </label>
-          <label className="text-sm font-medium">
-            <span className="mb-1 block">Department</span>
-            <select value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)} className={selectClass}>
+            </Select>
+          </div>
+          <div className="flex min-w-44 flex-col gap-2">
+            <label htmlFor="filter-department" className="text-sm leading-none font-medium">Department</label>
+            <Select id="filter-department" value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}>
               <option value="">All departments</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
-            </select>
-          </label>
-        </div>
-      </div>
+            </Select>
+          </div>
+          {!loading && !error && (
+            <p className="ml-auto self-center text-sm text-slate-500" aria-live="polite">
+              Showing <span className="font-semibold text-slate-800">{visible.length}</span> of {useCases.length} use cases
+            </p>
+          )}
+        </Card>
+      </FadeIn>
 
-      {loading && <p className="text-slate-500">Loading…</p>}
-      {error && <p className="text-sm text-red-600">Could not load use cases: {error}</p>}
-
-      {!loading && !error && (
-        <p className="text-sm text-slate-500">
-          Showing {visible.length} of {useCases.length} use cases
-        </p>
-      )}
+      {loading && <Loading />}
+      {error && <ErrorNote>Could not load use cases: {error}</ErrorNote>}
 
       {!loading && !error && visible.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-          No use cases match these filters.
-        </p>
+        <EmptyState icon={SearchX}>No use cases match these filters.</EmptyState>
       )}
 
       <ul className="space-y-4">
-        {visible.map((uc) => (
-          <ReviewItem key={uc.id} useCase={uc} onSaved={replaceUseCase} />
+        {visible.map((uc, i) => (
+          <FadeIn as="li" key={uc.id} index={i}>
+            <ReviewItem useCase={uc} onSaved={replaceUseCase} />
+          </FadeIn>
         ))}
       </ul>
     </div>
@@ -137,16 +139,19 @@ function ReviewItem({ useCase, onSaved }) {
   }
 
   return (
-    <li className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+    <Card hover className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold">{useCase.title}</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            by <span className="font-medium text-slate-700">{useCase.author?.full_name || 'Unknown'}</span>
-            {' · '}
-            {useCase.department?.name ?? 'No department'}
-            {' · '}
-            {new Date(useCase.created_at).toLocaleDateString()}
+          <h2 className="text-lg font-semibold text-neutral-900">{useCase.title}</h2>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-500">
+            <span className="flex size-5 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-700" aria-hidden="true">
+              {useCase.author?.full_name?.trim()?.[0]?.toUpperCase() ?? '?'}
+            </span>
+            <span>by <span className="font-medium text-slate-700">{useCase.author?.full_name || 'Unknown'}</span></span>
+            <span aria-hidden="true">·</span>
+            <span>{useCase.department?.name ?? 'No department'}</span>
+            <span aria-hidden="true">·</span>
+            <span>{new Date(useCase.created_at).toLocaleDateString()}</span>
           </p>
         </div>
         <StatusBadge status={useCase.status} />
@@ -154,43 +159,37 @@ function ReviewItem({ useCase, onSaved }) {
 
       <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{useCase.problem}</p>
 
-      <div className="mt-3 flex flex-wrap gap-2 text-xs">
-        <span className="rounded bg-slate-100 px-2 py-1 font-medium text-slate-700">{useCase.ai_tool}</span>
-        <span className="rounded bg-slate-100 px-2 py-1 font-medium text-slate-700">
-          {Number(useCase.hours_saved_per_week)} h saved / week
-        </span>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Chip icon={Bot}>{useCase.ai_tool}</Chip>
+        <Chip icon={Clock}>{Number(useCase.hours_saved_per_week)} h saved / week</Chip>
       </div>
 
-      <form onSubmit={handleSave} className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
-        <label className="text-sm font-medium">
-          <span className="mb-1 block">Status</span>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${selectClass} w-full`}>
+      <form onSubmit={handleSave} className="mt-5 grid gap-4 rounded-xl bg-slate-50/80 p-4 ring-1 ring-slate-100 sm:grid-cols-[11rem_1fr_auto] sm:items-end">
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`status-${useCase.id}`} className="text-sm leading-none font-medium">Status</label>
+          <Select id={`status-${useCase.id}`} value={status} onChange={(e) => setStatus(e.target.value)}>
             {STATUSES.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
-          </select>
-        </label>
-        <label className="text-sm font-medium">
-          <span className="mb-1 block">Manager comment</span>
-          <input
+          </Select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor={`comment-${useCase.id}`} className="text-sm leading-none font-medium">Manager comment</label>
+          <Input
+            id={`comment-${useCase.id}`}
             value={comment}
             maxLength={500}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Short comment for the employee (optional)"
-            className={`${selectClass} w-full`}
           />
-        </label>
-        <button
-          type="submit"
-          disabled={!dirty || saving}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-        >
+        </div>
+        <LiquidMetalButton type="submit" disabled={!dirty || saving} className="sm:mb-[-3px]">
           {saving ? 'Saving…' : 'Save'}
-        </button>
+        </LiquidMetalButton>
       </form>
       {message && (
-        <p className={`mt-2 text-sm ${message.type === 'ok' ? 'text-green-700' : 'text-red-600'}`}>{message.text}</p>
+        <p role="status" className={`mt-2 text-sm ${message.type === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}>{message.text}</p>
       )}
-    </li>
+    </Card>
   )
 }
