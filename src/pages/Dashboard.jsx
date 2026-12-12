@@ -1,9 +1,159 @@
-// Placeholder. Built on feature/dashboard.
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { countByStatus, hoursByDepartment, toolUsage, totalHoursInUse } from '../lib/dashboard'
+import StatusBadge from '../components/StatusBadge'
+
+// Dashboard rules (see src/lib/dashboard.js and .claude/skills/new-dashboard-card):
+//  - Hours saved count only use cases with status "In use" (total and per department).
+//  - Counts per status and per AI tool include every use case, whatever its status.
+//  - One query loads all use cases (RLS lets only managers see them all);
+//    every number is computed from that list.
 export default function Dashboard() {
+  const [useCases, setUseCases] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    supabase
+      .from('use_cases')
+      .select('id, status, ai_tool, hours_saved_per_week, department:departments(name)')
+      .then(({ data, error }) => {
+        if (cancelled) return
+        if (error) setError(error.message)
+        setUseCases(data ?? [])
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const totalHours = useMemo(() => totalHoursInUse(useCases), [useCases])
+  const statusCounts = useMemo(() => countByStatus(useCases), [useCases])
+  const departments = useMemo(() => hoursByDepartment(useCases), [useCases])
+  const tools = useMemo(() => toolUsage(useCases), [useCases])
+  const inUseCount = statusCounts.find((s) => s.status === 'In use')?.count ?? 0
+
+  if (loading) return <p className="text-slate-500">Loading…</p>
+  if (error) return <p className="text-sm text-red-600">Could not load the dashboard: {error}</p>
+
+  const maxDeptHours = Math.max(1, ...departments.map((d) => d.hours))
+  const maxToolCount = Math.max(1, ...tools.map((t) => t.count))
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-      <p className="mt-2 text-slate-500">Coming soon.</p>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <p className="mt-1 text-sm text-slate-500">How much time AI saves the company each week.</p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Hours saved per week"
+          value={totalHours}
+          hint={`From ${inUseCount} use case${inUseCount === 1 ? '' : 's'} with status In use`}
+          highlight
+        />
+        <StatCard label="Use cases logged" value={useCases.length} hint="All statuses" />
+        <StatCard
+          label="Most used AI tool"
+          value={tools[0]?.tool ?? '–'}
+          hint={tools[0] ? `${tools[0].count} use case${tools[0].count === 1 ? '' : 's'}` : 'No data yet'}
+        />
+      </div>
+
+      <Panel title="Use cases per status">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {statusCounts.map(({ status, count }) => (
+            <div key={status} className="rounded-md border border-slate-100 bg-slate-50 p-3">
+              <StatusBadge status={status} />
+              <p className="mt-2 text-2xl font-semibold">{count}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Hours saved per week by department" subtitle="In use only">
+          <BreakdownTable
+            columns={['Department', 'Use cases', 'Hours / week']}
+            rows={departments.map((d) => ({
+              key: d.department,
+              label: d.department,
+              values: [d.count, d.hours],
+              bar: d.hours / maxDeptHours,
+            }))}
+          />
+        </Panel>
+
+        <Panel title="Most used AI tools" subtitle="Use cases per tool, all statuses">
+          <BreakdownTable
+            columns={['AI tool', 'Use cases', 'Hours / week (In use)']}
+            rows={tools.map((t) => ({
+              key: t.tool,
+              label: t.tool,
+              values: [t.count, t.hoursInUse],
+              bar: t.count / maxToolCount,
+            }))}
+          />
+        </Panel>
+      </div>
     </div>
+  )
+}
+
+function StatCard({ label, value, hint, highlight = false }) {
+  return (
+    <div
+      className={`rounded-lg border p-5 shadow-sm ${
+        highlight ? 'border-indigo-200 bg-indigo-50' : 'border-slate-200 bg-white'
+      }`}
+    >
+      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p className={`mt-1 text-3xl font-semibold ${highlight ? 'text-indigo-700' : ''}`}>{value}</p>
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
+  )
+}
+
+function Panel({ title, subtitle, children }) {
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 className="font-semibold">{title}</h2>
+      {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  )
+}
+
+// rows: [{ key, label, values: [number, ...], bar: 0..1 }]
+function BreakdownTable({ columns, rows }) {
+  if (rows.length === 0) return <p className="text-sm text-slate-500">No data yet.</p>
+  return (
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+          {columns.map((c, i) => (
+            <th key={c} className={`pb-2 font-medium ${i > 0 ? 'text-right' : ''}`}>{c}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.key} className="border-b border-slate-100 last:border-0">
+            <td className="py-2 pr-2">
+              <div className="font-medium">{r.label}</div>
+              <div className="mt-1 h-1.5 rounded-full bg-slate-100">
+                <div className="h-1.5 rounded-full bg-indigo-500" style={{ width: `${Math.round(r.bar * 100)}%` }} />
+              </div>
+            </td>
+            {r.values.map((v, i) => (
+              <td key={i} className="py-2 pl-2 text-right tabular-nums">{v}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
