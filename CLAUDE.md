@@ -19,6 +19,9 @@ Roles:
 - Vite + React (JavaScript, no TypeScript) + React Router
 - Tailwind CSS v4 via `@tailwindcss/vite` (no `tailwind.config.js`; styles start from
   `@import "tailwindcss"` in `src/index.css`)
+- `@/` import alias = `src/` (vite.config.js + jsconfig.json), so 21st.dev/shadcn imports work.
+  Components from 21st.dev are TypeScript; port them to plain JSX in `src/components/ui/`
+  instead of adding TypeScript. Liquid metal shader: `@paper-design/shaders`; icons: `lucide-react`.
 - Supabase: Auth (email + password), Postgres, Row Level Security, via `@supabase/supabase-js`
 - GitHub (feature branches + pull requests into `main`)
 - Netlify, auto-deploys from `main` (live: https://github-website-5ff06b.netlify.app/)
@@ -40,6 +43,8 @@ src/
   lib/dashboard.js         pure functions that compute the dashboard numbers from use cases
   context/AuthContext.jsx  session + profile (role) state, signIn/signUp/signOut
   components/              shared UI (Layout, ProtectedRoute, ...)
+  components/ui/           design components from 21st.dev/shadcn, ported to JSX (e.g. liquid-metal-button.jsx)
+  lib/utils.js             cn() helper (clsx + tailwind-merge) used by components/ui
   pages/                   one file per route
 ```
 

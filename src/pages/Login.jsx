@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AuthCard, { inputClass } from '../components/AuthCard'
 import { useAuth } from '../context/AuthContext'
 import { DEMO_MANAGER } from '../lib/constants'
+import { LiquidMetalButton } from '@/components/ui/liquid-metal-button'
 
 export default function Login() {
   const { session, signIn } = useAuth()
@@ -40,10 +41,9 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)} className={inputClass} />
           </label>
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="submit" disabled={busy}
-            className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+          <LiquidMetalButton type="submit" disabled={busy} fullWidth>
             {busy ? 'Logging in…' : 'Log in'}
-          </button>
+          </LiquidMetalButton>
         </form>
         <p className="mt-4 text-center text-sm text-slate-600">
           No account? <Link to="/signup" className="text-indigo-600 hover:underline">Sign up</Link>
