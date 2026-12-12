@@ -21,7 +21,7 @@ Roles:
   `@import "tailwindcss"` in `src/index.css`)
 - Supabase: Auth (email + password), Postgres, Row Level Security, via `@supabase/supabase-js`
 - GitHub (feature branches + pull requests into `main`)
-- Netlify, auto-deploys from `main`
+- Netlify, auto-deploys from `main` (live: https://github-website-5ff06b.netlify.app/)
 - Everything on free tiers
 
 ## Folder structure

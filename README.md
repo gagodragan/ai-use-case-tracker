@@ -1,5 +1,7 @@
 # AI Use-Case Tracker
 
+Live site: https://github-website-5ff06b.netlify.app/
+
 Brainster AI Implementers Academy homework. Employees log the ways they use AI at work and a
 manager reviews them; a dashboard shows how many hours per week AI saves, by tool and by department.
 
