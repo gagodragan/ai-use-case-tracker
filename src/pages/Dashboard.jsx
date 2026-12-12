@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { countByStatus, hoursByDepartment, toolUsage, totalHoursInUse } from '../lib/dashboard'
+import {
+  countByStatus,
+  hoursByDepartment,
+  toolUsage,
+  totalHoursInUse,
+  countByDepartment,
+} from '../lib/dashboard'
 import StatusBadge from '../components/StatusBadge'
 
 // Dashboard rules (see src/lib/dashboard.js and .claude/skills/new-dashboard-card):
 //  - Hours saved count only use cases with status "In use" (total and per department).
-//  - Counts per status and per AI tool include every use case, whatever its status.
+//  - Counts per status, per AI tool and per department include every use case, whatever its status.
 //  - One query loads all use cases (RLS lets only managers see them all);
 //    every number is computed from that list.
 export default function Dashboard() {
@@ -33,6 +39,7 @@ export default function Dashboard() {
   const statusCounts = useMemo(() => countByStatus(useCases), [useCases])
   const departments = useMemo(() => hoursByDepartment(useCases), [useCases])
   const tools = useMemo(() => toolUsage(useCases), [useCases])
+  const deptCounts = useMemo(() => countByDepartment(useCases), [useCases])
   const inUseCount = statusCounts.find((s) => s.status === 'In use')?.count ?? 0
 
   if (loading) return <p className="text-slate-500">Loading…</p>
@@ -40,6 +47,7 @@ export default function Dashboard() {
 
   const maxDeptHours = Math.max(1, ...departments.map((d) => d.hours))
   const maxToolCount = Math.max(1, ...tools.map((t) => t.count))
+  const maxDeptCount = Math.max(1, ...deptCounts.map((d) => d.count))
 
   return (
     <div className="space-y-6">
@@ -99,6 +107,18 @@ export default function Dashboard() {
           />
         </Panel>
       </div>
+
+      <Panel title="Use cases per department" subtitle="All statuses, with how many are already In use">
+        <BreakdownTable
+          columns={['Department', 'Use cases', 'In use']}
+          rows={deptCounts.map((d) => ({
+            key: d.department,
+            label: d.department,
+            values: [d.count, d.inUse],
+            bar: d.count / maxDeptCount,
+          }))}
+        />
+      </Panel>
     </div>
   )
 }

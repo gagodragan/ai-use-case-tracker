@@ -52,3 +52,17 @@ export function toolUsage(useCases) {
     .filter((r) => r.count > 0)
     .sort((a, b) => b.count - a.count || b.hoursInUse - a.hoursInUse)
 }
+
+// [{ department, count, inUse }] over all use cases (any status), most use cases first.
+// Shows where AI is being tried, not only where it already saves time.
+export function countByDepartment(useCases) {
+  const map = new Map()
+  for (const uc of useCases) {
+    const name = uc.department?.name ?? 'No department'
+    const row = map.get(name) ?? { department: name, count: 0, inUse: 0 }
+    row.count += 1
+    if (uc.status === IN_USE) row.inUse += 1
+    map.set(name, row)
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.department.localeCompare(b.department))
+}
