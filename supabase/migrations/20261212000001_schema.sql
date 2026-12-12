@@ -1,8 +1,6 @@
 -- AI Use-Case Tracker: tables
 -- Table and column names are fixed by the assignment spec.
 
-create extension if not exists pgcrypto;
-
 create table public.departments (
   id   uuid primary key default gen_random_uuid(),
   name text not null unique
