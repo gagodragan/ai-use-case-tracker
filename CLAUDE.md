@@ -21,7 +21,8 @@ Roles:
   `@import "tailwindcss"` in `src/index.css`)
 - `@/` import alias = `src/` (vite.config.js + jsconfig.json), so 21st.dev/shadcn imports work.
   Components from 21st.dev are TypeScript; port them to plain JSX in `src/components/ui/`
-  instead of adding TypeScript. Liquid metal shader: `@paper-design/shaders`; icons: `lucide-react`.
+  instead of adding TypeScript. Liquid metal shader: `@paper-design/shaders`; animations: `motion`;
+  icons: `lucide-react`.
 - Supabase: Auth (email + password), Postgres, Row Level Security, via `@supabase/supabase-js`
 - GitHub (feature branches + pull requests into `main`)
 - Netlify, auto-deploys from `main` (live: https://github-website-5ff06b.netlify.app/)
@@ -37,12 +38,12 @@ supabase/migrations/       all SQL: schema, triggers, RLS policies, seed data (t
 src/
   main.jsx                 entry, wraps the app in BrowserRouter + AuthProvider
   App.jsx                  routes
-  index.css                Tailwind import
+  index.css                Tailwind import + theme tokens/keyframes for components/ui (use `@theme inline` when a value reads a per-element CSS variable)
   lib/supabase.js          the single Supabase client
   lib/constants.js         AI tools and statuses (keep in sync with the DB check constraints)
   lib/dashboard.js         pure functions that compute the dashboard numbers from use cases
   context/AuthContext.jsx  session + profile (role) state, signIn/signUp/signOut
-  components/              shared UI (Layout, ProtectedRoute, ...)
+  components/              shared UI (Layout, ProtectedRoute, AuthSplit for login/sign-up, ...)
   components/ui/           design components from 21st.dev/shadcn, ported to JSX (e.g. liquid-metal-button.jsx)
   lib/utils.js             cn() helper (clsx + tailwind-merge) used by components/ui
   pages/                   one file per route
