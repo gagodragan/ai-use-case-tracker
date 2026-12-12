@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Bot, Building2, CalendarDays, ClipboardList, Clock, Lightbulb, MessageSquare, Pencil, Trash2 } from 'lucide-react'
 import UseCaseForm from '../components/UseCaseForm'
+import StatusBadge from '../components/StatusBadge'
+import { Card, Chip, EmptyState, ErrorNote, FadeIn, Loading, PageHeader, PillButton } from '../components/Theme'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import { LiquidMetalButton } from '@/components/ui/liquid-metal-button'
-
-const STATUS_STYLES = {
-  Idea: 'bg-slate-100 text-slate-700',
-  Testing: 'bg-amber-100 text-amber-800',
-  'In use': 'bg-green-100 text-green-800',
-  Rejected: 'bg-red-100 text-red-700',
-}
 
 const SELECT = 'id, title, problem, ai_tool, department_id, hours_saved_per_week, status, manager_comment, created_at, updated_at, departments(name)'
 
@@ -89,76 +85,77 @@ export default function MyUseCases() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">My use cases</h1>
-          <p className="text-sm text-slate-500">How you use AI at work. Newest first.</p>
-        </div>
-        {editing === null && (
+    <div className="space-y-8">
+      <PageHeader
+        icon={ClipboardList}
+        title="My use cases"
+        subtitle="How you use AI at work. Newest first."
+        action={editing === null && (
           <LiquidMetalButton onClick={() => setEditing('new')}>
             + New use case
           </LiquidMetalButton>
         )}
-      </div>
+      />
 
       {editing !== null && (
-        <UseCaseForm
-          key={editing === 'new' ? 'new' : editing.id}
-          initial={editing === 'new' ? null : editing}
-          departments={departments}
-          defaultDepartmentId={profile?.department_id}
-          onSubmit={editing === 'new' ? handleCreate : handleUpdate}
-          onCancel={() => setEditing(null)}
-        />
+        <FadeIn>
+          <UseCaseForm
+            key={editing === 'new' ? 'new' : editing.id}
+            initial={editing === 'new' ? null : editing}
+            departments={departments}
+            defaultDepartmentId={profile?.department_id}
+            onSubmit={editing === 'new' ? handleCreate : handleUpdate}
+            onCancel={() => setEditing(null)}
+          />
+        </FadeIn>
       )}
 
-      {error && <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       {loading ? (
-        <p className="text-slate-500">Loading…</p>
+        <Loading />
       ) : useCases.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-          You haven't added any use cases yet.
-        </div>
+        <EmptyState icon={Lightbulb}>
+          <p>You haven't added any use cases yet.</p>
+          <p className="text-sm">Click “+ New use case” to log the first way you use AI.</p>
+        </EmptyState>
       ) : (
-        <ul className="space-y-3">
-          {useCases.map((uc) => (
-            <li key={uc.id} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="font-semibold">{uc.title}</h2>
-                  <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{uc.problem}</p>
+        <ul className="space-y-4">
+          {useCases.map((uc, i) => (
+            <FadeIn as="li" key={uc.id} index={i}>
+              <Card hover className="p-5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-semibold text-neutral-900">{uc.title}</h2>
+                    <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{uc.problem}</p>
+                  </div>
+                  <StatusBadge status={uc.status} />
                 </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[uc.status] ?? ''}`}>
-                  {uc.status}
-                </span>
-              </div>
 
-              <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-500">
-                <div><dt className="inline">Tool: </dt><dd className="inline text-slate-700">{uc.ai_tool}</dd></div>
-                <div><dt className="inline">Department: </dt><dd className="inline text-slate-700">{uc.departments?.name ?? '—'}</dd></div>
-                <div><dt className="inline">Hours saved/week: </dt><dd className="inline text-slate-700">{uc.hours_saved_per_week}</dd></div>
-                <div><dt className="inline">Added: </dt><dd className="inline text-slate-700">{new Date(uc.created_at).toLocaleDateString()}</dd></div>
-              </dl>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Chip icon={Bot}><span className="sr-only">Tool: </span>{uc.ai_tool}</Chip>
+                  <Chip icon={Building2}><span className="sr-only">Department: </span>{uc.departments?.name ?? '—'}</Chip>
+                  <Chip icon={Clock}>{uc.hours_saved_per_week} h saved / week</Chip>
+                  <Chip icon={CalendarDays}><span className="sr-only">Added: </span>{new Date(uc.created_at).toLocaleDateString()}</Chip>
+                </div>
 
-              {uc.manager_comment && (
-                <p className="mt-3 rounded-md bg-indigo-50 p-3 text-sm text-indigo-900">
-                  <span className="font-medium">Manager comment: </span>{uc.manager_comment}
-                </p>
-              )}
+                {uc.manager_comment && (
+                  <p className="mt-4 flex gap-2 rounded-xl bg-indigo-50/80 p-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
+                    <MessageSquare className="mt-0.5 size-4 shrink-0 text-indigo-500" aria-hidden="true" />
+                    <span><span className="font-medium">Manager comment: </span>{uc.manager_comment}</span>
+                  </p>
+                )}
 
-              <div className="mt-3 flex gap-2">
-                <button onClick={() => setEditing(uc)}
-                  className="rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100">
-                  Edit
-                </button>
-                <button onClick={() => handleDelete(uc)}
-                  className="rounded-md border border-red-200 px-3 py-1 text-sm text-red-700 hover:bg-red-50">
-                  Delete
-                </button>
-              </div>
-            </li>
+                <div className="mt-4 flex gap-2">
+                  <PillButton onClick={() => setEditing(uc)}>
+                    <Pencil className="size-3.5" aria-hidden="true" /> Edit
+                  </PillButton>
+                  <PillButton variant="danger" onClick={() => handleDelete(uc)}>
+                    <Trash2 className="size-3.5" aria-hidden="true" /> Delete
+                  </PillButton>
+                </div>
+              </Card>
+            </FadeIn>
           ))}
         </ul>
       )}

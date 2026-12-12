@@ -44,6 +44,7 @@ src/
   lib/dashboard.js         pure functions that compute the dashboard numbers from use cases
   context/AuthContext.jsx  session + profile (role) state, signIn/signUp/signOut
   components/              shared UI (Layout, ProtectedRoute, AuthSplit for login/sign-up, ...)
+  components/Theme.jsx     shared look for logged-in pages (PageHeader, Card, FadeIn, PillButton, Chip, ...)
   components/ui/           design components from 21st.dev/shadcn, ported to JSX (e.g. liquid-metal-button.jsx)
   lib/utils.js             cn() helper (clsx + tailwind-merge) used by components/ui
   pages/                   one file per route

@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { inputClass } from './AuthCard'
+import { Lightbulb, Pencil } from 'lucide-react'
+import { Card, ErrorNote, PillButton } from './Theme'
 import { AI_TOOLS } from '../lib/constants'
 import { LiquidMetalButton } from '@/components/ui/liquid-metal-button'
+import { Input, Select, Textarea } from '@/components/ui/modern-animated-sign-in'
 
 // Create/edit form for an employee's own use case.
 // Only the fields an employee may change are here: status and manager_comment
@@ -36,48 +38,58 @@ export default function UseCaseForm({ initial, departments, defaultDepartmentId,
     if (error) setError(error.message)
   }
 
+  const id = (name) => `uc-${initial?.id ?? 'new'}-${name}`
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold">{initial ? 'Edit use case' : 'New use case'}</h2>
-      <label className="block text-sm font-medium">
-        Title
-        <input required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
-      </label>
-      <label className="block text-sm font-medium">
-        Problem it solves
-        <textarea required rows={4} value={problem} onChange={(e) => setProblem(e.target.value)} className={inputClass} />
-      </label>
+    <Card as="form" onSubmit={handleSubmit} className="space-y-5 p-6 ring-1 ring-indigo-100">
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          {initial ? <Pencil className="size-4" aria-hidden="true" /> : <Lightbulb className="size-4" aria-hidden="true" />}
+        </span>
+        <h2 className="text-lg font-semibold">{initial ? 'Edit use case' : 'New use case'}</h2>
+      </div>
+      <Field label="Title" htmlFor={id('title')}>
+        <Input id={id('title')} required maxLength={200} placeholder="e.g. Summarising customer emails"
+          value={title} onChange={(e) => setTitle(e.target.value)} />
+      </Field>
+      <Field label="Problem it solves" htmlFor={id('problem')}>
+        <Textarea id={id('problem')} required rows={4} placeholder="What took time before, and how AI helps now"
+          value={problem} onChange={(e) => setProblem(e.target.value)} />
+      </Field>
       <div className="grid gap-4 sm:grid-cols-3">
-        <label className="block text-sm font-medium">
-          AI tool
-          <select value={aiTool} onChange={(e) => setAiTool(e.target.value)} className={inputClass}>
+        <Field label="AI tool" htmlFor={id('tool')}>
+          <Select id={id('tool')} value={aiTool} onChange={(e) => setAiTool(e.target.value)}>
             {AI_TOOLS.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm font-medium">
-          Department
-          <select required value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className={inputClass}>
+          </Select>
+        </Field>
+        <Field label="Department" htmlFor={id('department')}>
+          <Select id={id('department')} required value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
             <option value="">Choose…</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm font-medium">
-          Hours saved / week
-          <input type="number" required min="0" step="0.5" value={hours}
-            onChange={(e) => setHours(e.target.value)} className={inputClass} />
-        </label>
+          </Select>
+        </Field>
+        <Field label="Hours saved / week" htmlFor={id('hours')}>
+          <Input id={id('hours')} type="number" required min="0" step="0.5"
+            value={hours} onChange={(e) => setHours(e.target.value)} />
+        </Field>
       </div>
       {!initial && <p className="text-xs text-slate-500">New use cases start with status “Idea”. A manager reviews them.</p>}
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <div className="flex items-center gap-3">
+      {error && <ErrorNote>{error}</ErrorNote>}
+      <div className="flex flex-wrap items-center gap-3">
         <LiquidMetalButton type="submit" disabled={busy}>
           {busy ? 'Saving…' : initial ? 'Save changes' : 'Add use case'}
         </LiquidMetalButton>
-        <button type="button" onClick={onCancel}
-          className="rounded-full border border-slate-300 px-5 py-2.5 text-sm hover:bg-slate-100">
-          Cancel
-        </button>
+        <PillButton onClick={onCancel} className="py-2.5">Cancel</PillButton>
       </div>
-    </form>
+    </Card>
+  )
+}
+
+function Field({ label, htmlFor, children }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={htmlFor} className="text-sm leading-none font-medium">{label}</label>
+      {children}
+    </div>
   )
 }
